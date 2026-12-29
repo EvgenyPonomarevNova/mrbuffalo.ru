@@ -15,7 +15,9 @@
   const mainStage = $('#top');
   const library = $('#library');
   const qr = $('#qr');
-  const selectors = [$('#gallery'), $('#quick-list')];
+  const gallery = $('#gallery');
+  const quickList = $('#quick-list');
+  const snapshot = $('.snapshot');
   const genitives = ['Виталия','Дениса','Константина','Дмитрия','Владимира','Сергея','Максима','Андрея'];
   const scenes = ['Мейн-кун тянется лапой к подушке', 'Шоколадный кот у кухонного стола', 'Белая кошка уснула на раскрытой книге', 'Светлый котёнок изучает полки', 'Рыжий спаниель на лесной тропе', 'Лабрадор принёс кроссовок', 'Йоркширский терьер со своим мячиком', 'Щенок корги у калитки'];
   const isPlainClick = e => e.button === 0 && !(e.shiftKey || e.ctrlKey || e.altKey || e.metaKey);
@@ -41,7 +43,7 @@
   for (const p of products) {
     const tile = document.createElement('a');
     tile.className = 'tile';
-    tile.href = urlOf(p.id);
+    tile.href = urlOf(p.id,'#story');
     tile.dataset.pick = p.id;
     tile.dataset.kind = p.animal;
     tile.setAttribute('aria-label', p.name + ' — ' + fullName(p));
@@ -51,9 +53,22 @@
       '<span class="tile-head" data-n="' + p.id + '"><img src="' + file('people', p.id+'-sm') + '" loading="lazy" width="300" height="375" alt=""></span>' +
       '<span class="tile-caption"><strong>' + p.short + '</strong>' + arrow + '</span>' +
       '<span class="tile-taste">' + p.flavor + ' · ' + group(p) + '</span>';
-    for(const list of selectors) list.append(tile.cloneNode(true));
+    const quick = tile.cloneNode(true);
+    quick.href = urlOf(p.id);
+    quickList.append(quick);
+    tile.setAttribute('aria-label','Читать историю. ' + p.short + ' и ' + p.companion);
+    tile.querySelector('.tile-taste').textContent = p.quote;
+    gallery.append(tile);
     qrSelect.add(new Option(p.id + ' · ' + p.short + ' · ' + p.flavor, p.id));
   }
+
+  function showPet(expanded) {
+    snapshot.setAttribute('aria-pressed', String(expanded));
+    snapshot.setAttribute('aria-label', expanded ? 'Вернуться к портрету' : 'Увеличить фото питомца');
+    snapshot.closest('.still').classList.toggle('expanded', expanded);
+  }
+  snapshot.addEventListener('click',()=>showPet(snapshot.getAttribute('aria-pressed')!=='true'));
+  snapshot.addEventListener('keydown',event=>{if(event.key==='Escape')showPet(false)});
 
   function applyProduct(p) {
     if(!p || p === active) return;
@@ -64,6 +79,11 @@
     const text = {...p, genitive: genitives[i], audienceAll:audienceName(p), audienceLower:audienceName(p).toLowerCase(),
       flavorLower: p.flavor.toLowerCase(), story0: p.story[0], story1: p.story[1]};
     root.dataset.product = p.id;
+    root.dataset.pet = p.animal;
+    showPet(false);
+    const next = products[(i+1)%products.length];
+    $('.next-story').href = urlOf(next.id,'#story');
+    $('.next-story').setAttribute('aria-label','Следующая история. '+next.short+' и '+next.companion);
     root.style.setProperty('--mark', p.ink);
     root.style.setProperty('--tone', p.color);
     root.style.setProperty('--light', p.light);
@@ -72,7 +92,7 @@
     for (const el of $$('[data-bind]')) setText(el, text[el.dataset.bind]);
     for (const img of $$('[data-photo]')) {
       const key = img.dataset.photo;
-      img.alt = key === 'people' ? p.alt : key === 'scenes' ? scenes[i] : 'Mr. Buffalo. ' + fullName(p);
+      if (img.id !== 'draft-pack') img.alt = key === 'people' ? p.alt : key === 'scenes' ? scenes[i] : 'Mr. Buffalo. ' + fullName(p);
       img.src = file(key, p.id);
     }
     for(const el of $$('[data-pick]')) {
@@ -94,16 +114,16 @@
       section.scrollIntoView({block:'start',behavior:instant || reduced.matches ? 'instant' : 'smooth'});
     }
   }
-  function select(p, atFood, focus) {
+  function select(p, atFood, focus, atStory = false) {
     const changed = p !== active;
-    const target = atFood ? $('#description') : mainStage;
-    const hash = atFood ? '#description' : '';
+    const target = atStory ? $('#story') : atFood ? $('#description') : mainStage;
+    const hash = atStory ? '#story' : atFood ? '#description' : '';
     if (changed || location.hash !== hash) history.pushState({}, '', urlOf(p.id,hash));
     applyProduct(p);
     moveTo(target, true, focus);
     announcement();
     if (!changed || reduced.matches || !window.gsap) return;
-    const images = atFood ? ['.product-visual .pouch', '.product-copy h2','.target'] : ['.thumb img','.choice strong','.jump b'];
+    const images = atStory ? ['#portrait', '.story-copy h2','.signature'] : atFood ? ['.product-visual .pouch', '.product-copy h2','.target'] : ['.thumb img','.choice strong','.jump b'];
     gsap.fromTo(images,{opacity:.5,y:13},{opacity:1,y:0,duration:.52,ease:'power3.out',stagger:.04,overwrite:true,clearProps:'transform,opacity'});
   }
   function step(delta, atFood = false) {
@@ -206,16 +226,32 @@
     e.preventDefault();
     const atFood = !!a.closest('#description');
     setText($('#library-title'), atFood ? 'Выберите корм' : 'Выберите героя');
-    for (const link of library.querySelectorAll('[data-pick]')) {
-      link.href=urlOf(link.dataset.pick,atFood?'#description':'');
+    quickList.classList.toggle('pack-choices', atFood);
+    for (const link of quickList.children) {
+      const product = productAt(link.dataset.pick);
+      link.href=urlOf(product.id,atFood?'#description':'');
+      const img=link.querySelector('img');
+      img.src=file(atFood?'packs':'people',product.id+'-sm');
+      setText(link.querySelector('strong'),atFood?product.flavor:product.short);
+      setText(link.querySelector('.tile-taste'),atFood?audienceName(product):product.flavor+' · '+group(product));
+      link.setAttribute('aria-label',atFood?fullName(product):product.name+' — '+fullName(product));
     }
     show(library);
     library.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
   }));
   $$('[data-pick]').forEach(a=>a.addEventListener('click',e=>{
     if(!isPlainClick(e)) return;
-    e.preventDefault();closeOpen();select(productAt(a.dataset.pick),a.hash === '#description',true);
+    e.preventDefault();closeOpen();
+    select(productAt(a.dataset.pick),a.hash === '#description',true,a.hash === '#story');
   }));
+  function nextStory(delta,focus){
+    const i = (products.indexOf(active) + delta + products.length) % products.length;
+    select(products[i],false,focus,true);
+  }
+  $('.next-story').addEventListener('click',e=>{
+    if (!isPlainClick(e)) return;
+    e.preventDefault();nextStory(1,true);
+  });
   $$('[data-buy]').forEach(button=>button.addEventListener('click',()=>show($('#buy'))));
   $$('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
     const val = button.dataset.filter;
@@ -242,6 +278,8 @@
     if (window.scrollY < 50 || e.target.closest('.product-counter')) {
       e.preventDefault();
       step(e.key==='ArrowLeft'?-1:1,!!e.target.closest('.product-counter'));
+    } else if (Math.abs($('#story').getBoundingClientRect().top)<56) {
+      e.preventDefault();nextStory(e.key==='ArrowLeft'?-1:1,true);
     }
   });
 
@@ -263,11 +301,11 @@
     draftCopy = copy;
     try{
       await navigator.clipboard.writeText(copy);
-      if(draftCopy===copy) setText($('#result'),'Вопрос и название корма скопированы. Откройте сайт бренда и вставьте текст в форму «Напишите нам».');
+      if(draftCopy===copy) setText($('#result'),'Скопировано. Откройте сайт бренда и вставьте вопрос в форму «Напишите нам».');
     } catch {
       if(draftCopy!==copy) return;
       question.focus();question.select();
-      setText($('#result'),'Выделили текст вопроса. Скопируйте его вручную и вставьте в форму «Напишите нам» на сайте бренда.');
+      setText($('#result'),'Скопируйте выделенный вопрос вручную. В форме «Напишите нам» на сайте бренда укажите и название корма.');
     }
   });
 
@@ -314,7 +352,7 @@
     motion = gsap.context(()=>{
       if (visible) {
         gsap.from('.hero-copy',{y:24,duration:1.05,ease:'expo.out',clearProps:'transform'});
-        gsap.from('.market',{x:matchMedia('(max-width:640px)').matches?8:24,stagger:.12,duration:1.1,ease:'expo.out',clearProps:'transform'});
+        gsap.fromTo('.red-word', {clipPath:'inset(-30% 108% -30% -35%)'}, {clipPath:'inset(-30% -45% -30% -35%)',duration:.63,ease:'power3.out',clearProps:'clipPath'});
       }
       observer = new IntersectionObserver(entries=>{
         for(const entry of entries) if(entry.isIntersecting){
@@ -323,7 +361,7 @@
           observer.unobserve(el);
         }
       },{threshold:.04});
-      $$('.product-visual img,.product-copy h2,.story-copy,.catalog-title,.feedback-grid').forEach(el=>observer.observe(el));
+      $$('.product-visual img,.product-copy h2,.story-copy,.catalog-title,.paw').forEach(el=>observer.observe(el));
     });
   }
   const visibility = new IntersectionObserver(syncFilm,{threshold:[0,.04,.06]});
