@@ -1,0 +1,5 @@
+# Keep the public QR artwork identical to the approved export on every platform.
+assets/campaign/qr/*.svg -text
+*.webp binary
+*.mp4 binary
+*.ttf binary

@@ -1,97 +1,229 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#202727"><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b1a19">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Восемь историй о людях и их питомцах. Знакомьтесь с героями на упаковках кормов Mr. Buffalo для кошек и собак.">
   <title>Mr. Buffalo — Я выбираю сам</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/display-font.css"><link rel="stylesheet" href="assets/body-font.css"><link rel="stylesheet" href="styles.css?v=3"><link rel="stylesheet" href="assets/hero-v3.css?v=3">
-  <script defer src="assets/gsap.min.js"></script><script defer src="assets/lenis.min.js"></script><script defer src="app.js?v=3"></script>
-  <link rel="stylesheet" href="assets/description-v4.css?v=4"><script defer src="assets/description-v4.js?v=4"></script>
+  <link rel="icon" href="assets/campaign/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="assets/display-1.ttf" type="font/ttf" crossorigin>
+  <link rel="preload" as="font" href="assets/body-1.ttf" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/display-font.css">
+  <link rel="stylesheet" href="assets/body-font.css">
+  <link rel="stylesheet" href="styles.css?v=5.1">
+  <link rel="stylesheet" href="assets/campaign/player.css?v=5.1">
+  <script src="lineup.js?v=5.1"></script>
+  <script>
+    // Give the selected artwork priority, even on a cold QR visit.
+    const selectedID = new URLSearchParams(location.search).get('product');
+    const initialProduct = window.buffaloLineup.find(item => item.id === selectedID) || window.buffaloLineup[0];
+    const viaFrontQR = location.hash === '#play' && selectedID === initialProduct.id;
+    if (viaFrontQR) history.replaceState(null, '', location.pathname + location.search);
+    const pre = document.createElement('link');
+    pre.rel = 'preload'; pre.as = 'image';
+    pre.href = 'assets/campaign/' + (location.hash === '#description' ? 'packs/' : 'people/') + initialProduct.id + '.webp';
+    document.head.append(pre);
+    document.documentElement.dataset.product = initialProduct.id;
+  </script>
+  <script defer src="assets/gsap.min.js"></script>
+  <script defer src="assets/lenis.min.js"></script>
 </head>
 <body>
-<a class="skip-link" href="#description">Перейти к описанию</a>
+<a class="skip" href="#description">Перейти к корму</a>
+<div class="sr-only" role="status" aria-live="polite" id="announce"></div>
 <main>
-  <section class="hero" aria-labelledby="hero-title">
-    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="assets/hero-film-poster.webp" aria-hidden="true"><source src="assets/hero-brand-film.mp4" type="video/mp4"></video>
-    <div class="hero-shade" aria-hidden="true"></div>
-    <div class="hero-brand"><img src="assets/brand-logo.svg" width="200" height="80" alt="Mr. Buffalo"></div>
-    <div class="hero-copy">
-      <h1 id="hero-title" aria-label="Я ВЫБИРАЮ САМ"><span class="title-first">Я ВЫБИРАЮ</span><span class="red-word">САМ</span></h1>
-    </div>
-    <aside class="marketplace-group" aria-label="Где купить">
-      <div class="marketplace-buttons">
-        <button class="market ozon" data-market="Ozon" aria-label="Купить на Ozon"><span class="market-name">Ozon</span><span class="market-action">Выбрать корм <span class="market-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></span></button>
-        <button class="market wb" data-market="Wildberries" aria-label="Купить на Wildberries"><span class="market-name">Wildberries</span><span class="market-action">Выбрать корм <span class="market-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></span></button>
+  <section class="cover paper" id="top" aria-labelledby="slogan" tabindex="-1">
+    <video class="atmosphere" muted loop playsinline preload="none" poster="assets/campaign/graphite.webp" aria-hidden="true" tabindex="-1">
+      <source src="assets/campaign/graphite-loop.mp4" type="video/mp4">
+    </video>
+    <div class="intro-film" hidden>
+      <video id="intro-film" playsinline muted preload="none" aria-describedby="story" aria-label="История героя"></video>
+      <div class="film-top">
+        <button type="button" class="film-pause center" aria-label="Пауза"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#pause"/></svg><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#play"/></svg></button>
+        <button type="button" class="film-finish">К герою <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#close"/></svg></button>
       </div>
-    </aside>
-    <div class="hero-bottom"><a class="round-link" href="#product"><span class="arrow-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></span><span>Знакомьтесь,<br>Mr. Buffalo</span></a><button id="motion-toggle" class="motion-toggle" aria-label="Приостановить видео" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><span>Пауза</span></button></div>
-  </section>
-
-  <div class="ribbon-window" aria-hidden="true"><div class="brand-ribbon"><span>ЕГО ХАРАКТЕР</span><i></i><span>ВАШ ВЫБОР</span><i></i><span>MR. BUFFALO</span></div></div>
-
-  <section id="product" class="product-section" aria-labelledby="product-title">
-    <div class="product-topline"><span>MR. BUFFALO / ДЛЯ КОШЕК</span><span>ВКУС, КОТОРЫЙ ВЫБИРАЮТ</span></div>
-    <div class="flavor-word" aria-hidden="true">ИНДЕЙКА</div>
-    <div class="product-stage">
-      <div class="product-heading"><h2 id="product-title">БОЛЬШОЙ<br>ХАРАКТЕР<br><span>ЕГО КОРМ</span></h2><p>У каждого свой характер.<br>И свой Mr. Buffalo.</p></div>
-      <figure class="pack-figure"><div class="pack-art"><img src="assets/pouch-restored-v2.webp" width="1086" height="1448" alt="Mr. Buffalo с индейкой для кошек с чувствительным пищеварением" loading="lazy"></div><figcaption>Тот самый. С индейкой.</figcaption></figure>
-      <div class="product-detail"><span class="flavor">С ИНДЕЙКОЙ</span><h3>Для кошек<br>с чувствительным<br>пищеварением</h3><p>Для того самого кота.<br>Со своим мнением<br>и большим характером.</p><a href="#description" class="text-link">Что внутри <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+      <div class="film-bottom">
+        <button type="button" data-buy><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#cart"/></svg> Где купить</button>
+        <a href="#description">О корме <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#down"/></svg></a>
+      </div>
+      <div class="film-strip" aria-hidden="true"></div>
     </div>
-    <div class="product-bottomline"><span>ЗАБОТА НАЧИНАЕТСЯ С ВЫБОРА</span><span>MR. BUFFALO · С ИНДЕЙКОЙ</span></div>
-  </section>
-
-  <section id="description" class="description-section" aria-labelledby="description-title">
-    <div class="close-story">
-      <div class="close-copy"><h2 id="description-title">БЛИЖЕ<br>К САМОМУ<br><span>ВАЖНОМУ</span></h2><p class="close-lead">Вы знаете его привычки.<br>Он знает, кто рядом.</p><p class="close-body">Любимое место у окна. Особенный взгляд. Свой характер. Из этих маленьких вещей складывается ваша большая история.</p></div>
-      <div class="close-portrait"><span class="close-backword" aria-hidden="true">РЯДОМ</span><img src="assets/portrait-restored-v2.webp" width="1122" height="1402" alt="Мужчина в бирюзовой толстовке держит кота — герой упаковки Mr. Buffalo" loading="lazy"><span class="close-stamp">Ему — быть собой<br>Вам — быть рядом</span></div>
-      <div class="close-caption"><span>ЕГО ПРИВЫЧКИ ВЫ ЗНАЕТЕ НАИЗУСТЬ</span><span>С ЕГО КОРМОМ ПОЗНАКОМИМСЯ БЛИЖЕ</span></div>
-    </div>
-    <div class="food-editorial">
-      <div class="food-name"><h3>ТОТ САМЫЙ<br><span>С ИНДЕЙКОЙ</span></h3><p>Mr. Buffalo для кошек<br>с чувствительным пищеварением</p></div>
-      <div class="food-notes"><div><h4>Что внутри</h4><p>Полный состав и пищевую ценность смотрите на упаковке продукта.</p></div><div><h4>Каждый день</h4><p>Рекомендации по кормлению и хранению — на упаковке. Детали всегда под рукой.</p></div><a class="text-link" href="#feedback">Спросить о корме <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
-    </div>
-    <section class="qr-story" aria-labelledby="qr-title">
-      <div class="qr-heading"><h3 id="qr-title">НА УПАКОВКЕ — КОД<br>ЗА НИМ — <span>ЦЕЛЫЙ МИР</span></h3><p>Корм в ваших руках.<br>Его страница — в вашем телефоне.</p></div>
-      <div class="qr-experience">
-        <div class="qr-control-side"><p class="qr-invitation">Две стороны упаковки.<br>Два коротких пути к важному.</p>
-          <div class="qr-tickets" role="group" aria-label="Выберите сторону упаковки для предпросмотра перехода">
-            <button class="qr-ticket" type="button" data-qr-side="front" aria-pressed="true" aria-controls="qr-preview"><span class="qr-ticket-label">Лицевая сторона</span><img src="assets/qr-01-front.svg" width="180" height="180" alt="QR: https://www.mrbuffalo.ru/q/01/f" loading="lazy"><span class="qr-ticket-caption">Знакомство с кормом</span><span class="qr-ticket-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></button>
-            <button class="qr-ticket" type="button" data-qr-side="back" aria-pressed="false" aria-controls="qr-preview"><span class="qr-ticket-label">Оборотная сторона</span><img src="assets/qr-01-back.svg" width="180" height="180" alt="QR: https://www.mrbuffalo.ru/q/01/b" loading="lazy"><span class="qr-ticket-caption">Сразу к описанию</span><span class="qr-ticket-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span></button>
-          </div>
-          <p class="qr-choose-hint">Нажмите на код — посмотрите, куда он ведёт.</p>
-          <ol class="qr-steps"><li><span>1</span>Найдите QR на упаковке</li><li><span>2</span>Наведите камеру телефона</li><li><span>3</span>Откройте страницу своего корма</li></ol>
-        </div>
-        <div id="qr-preview" class="qr-preview" data-side="front">
-          <div class="qr-phone" aria-hidden="true"><div class="qr-phone-camera"></div><div class="qr-phone-front"><img class="qr-phone-photo" src="assets/hero-film-poster.webp" width="1920" height="1080" alt="" loading="lazy"><img class="qr-phone-logo" src="assets/brand-logo.svg" width="120" height="48" alt="" loading="lazy"><span>Я ВЫБИРАЮ<br><b>САМ</b></span></div><div class="qr-phone-back"><span>БЛИЖЕ<br>К САМОМУ<br><b>ВАЖНОМУ</b></span><img src="assets/portrait-restored-v2.webp" width="1122" height="1402" alt="" loading="lazy"></div><div class="qr-phone-bottom"></div></div>
-          <div class="qr-destination" aria-live="polite" aria-atomic="true"><p class="qr-destination-title">Сначала — знакомство</p><p class="qr-destination-copy">Лицевой код открывает начало страницы именно этого продукта.</p><a class="text-link qr-destination-link" href="#">Посмотреть начало <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div>
+    <div class="stage">
+      <div class="ink-streak" aria-hidden="true"></div>
+      <div class="cover-photo">
+        <img id="portrait" width="1122" height="1402" data-photo="people" alt="Виталий с мейн-куном" fetchpriority="high">
+        <noscript><img width="1122" height="1402" src="assets/campaign/people/01.webp" alt="Виталий с мейн-куном"></noscript>
+      </div>
+      <div class="shade" aria-hidden="true"></div>
+      <a class="wordmark" href="#top" aria-label="Mr. Buffalo, к началу"><img width="780" height="260" src="assets/campaign/buffalo.webp" alt="Mr. Buffalo"></a>
+      <a class="all-link" href="#heroes" data-library><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#grid"/></svg>Все герои</a>
+      <div class="campaign">
+        <h1 id="slogan" aria-label="Я выбираю сам">
+          <span class="slogan-top worn" aria-hidden="true">Я выбираю</span>
+          <span class="slogan-last" aria-hidden="true"><span class="worn">Сам</span></span>
+        </h1>
+        <div class="watch-row">
+          <a class="watch" data-watch href="#story" aria-haspopup="dialog">
+            <span class="play center"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#play"/></svg></span>
+            <span>Смотреть историю</span>
+          </a>
         </div>
       </div>
-      <div class="qr-footnote"><p>QR-сервис готовится к запуску. Здесь показано, как будут работать переходы с упаковки.</p><span>С УПАКОВКИ — ПРЯМО К СВОЕМУ MR. BUFFALO</span></div>
-    </section>
+      <div class="autograph">
+        <p data-bind="quote">Его самочувствие — мой ориентир</p>
+        <span data-bind="name">Виталий В.</span>
+      </div>
+      <nav class="switcher" aria-label="Переключение героев"><button type="button" class="round center" data-step="-1" aria-label="Предыдущий герой"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#left"/></svg></button><div class="count"><b data-bind="id">01</b><i></i><span>08</span></div><button type="button" class="round center" data-step="1" aria-label="Следующий герой"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#right"/></svg></button></nav>
+      <a class="jump" href="#description"><span><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#down"/></svg></span>О корме</a>
+      <div class="shops cover-stores" role="group" aria-label="Где купить Mr. Buffalo"><a class="store ozon" target="_blank" rel="noopener noreferrer" href="https://www.ozon.ru/brand/mr-buffalo-100139035/" aria-label="Mr. Buffalo на Ozon, новая вкладка"><strong>Ozon</strong><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#go"/></svg></a><a class="store wb" target="_blank" rel="noopener noreferrer" href="https://www.wildberries.ru/catalog/0/search.aspx?sort=popular&amp;search=mr.buffalo" aria-label="Mr. Buffalo на Wildberries, новая вкладка"><strong>Wildberries</strong><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#go"/></svg></a></div>
+    </div>
   </section>
 
-  <section id="feedback" class="feedback-section" aria-labelledby="feedback-title">
-    <div class="feedback-heading"><h2 id="feedback-title">ДАВАЙТЕ<br><span>НАЧИСТОТУ</span></h2><p>О корме. О котах.<br>О том, что важно вам.</p></div>
-    <form class="feedback-form">
-      <p class="form-intro">Есть вопрос? Напишите нам.</p>
-      <div class="form-row"><label>Как к вам обращаться<input type="text" autocomplete="off" placeholder="Например, Саша" maxlength="80" required></label><label>Ваш e-mail<input type="email" autocomplete="off" placeholder="name@example.ru" maxlength="120" required></label></div>
-      <label>Что хотите обсудить?<textarea rows="2" placeholder="Ваш вопрос или история" maxlength="1000" required></textarea></label>
-      <div class="form-footer"><button type="submit" class="submit-button">Отправить сообщение <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></button></div>
-      <p class="form-status" role="status" aria-live="polite"></p>
-    </form>
+  <section class="product paper" id="description" tabindex="-1" aria-labelledby="flavor">
+    <div class="wrap product-main">
+      <div class="product-visual">
+        <span class="back-type" data-bind="label" aria-hidden="true">Индейка</span>
+        <div class="pack-wrap">
+          <img class="pouch" data-photo="packs" alt="Упаковка корма Mr. Buffalo с индейкой" width="850" height="1133">
+          <noscript><img class="pouch" src="assets/campaign/packs/01.webp" alt="Упаковка корма Mr. Buffalo с индейкой"></noscript>
+        </div>
+      </div>
+      <div class="product-copy">
+        <a class="overline" href="#top"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#up"/></svg><span>Выбор <b data-bind="genitive">Виталия</b></span></a>
+        <h2 id="flavor" class="display" data-bind="flavor">С индейкой</h2>
+        <p class="target"><span data-bind="audienceAll">Для кошек с чувствительным пищеварением</span></p>
+        <div class="food-data">
+          <div><h3>О корме</h3><p>Сухой цельнозерновой корм Mr. Buffalo <span data-bind="flavorLower">с индейкой</span>. Состав и пищевую ценность смотрите на обороте пачки.</p></div>
+          <div><h3>Как кормить</h3><p>Суточную порцию подбирайте по рекомендациям на упаковке именно этого корма.</p></div>
+        </div>
+        <div class="product-actions">
+          <button class="action dark" data-buy type="button">Где купить <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#go"/></svg></button>
+          <a class="light-link" href="#feedback">Задать вопрос</a>
+        </div>
+      </div>
+    </div>
+    <div class="product-switch wrap">
+      <a href="#heroes" data-library><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#grid"/></svg>Все корма</a>
+      <div class="product-counter" role="group" aria-label="Переключение кормов">
+        <button type="button" class="round center" data-pack-step="-1" aria-label="Предыдущий корм"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#left"/></svg></button>
+        <span><b data-bind="id">01</b> / 08</span>
+        <button type="button" class="round center" data-pack-step="1" aria-label="Следующий корм"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#right"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <article class="story paper" id="story" tabindex="-1" aria-labelledby="chapter">
+    <div class="still">
+      <img loading="lazy" data-photo="scenes" alt="Мейн-кун на рассвете" width="1260" height="840">
+      <noscript><img loading="lazy" src="assets/campaign/scenes/01.webp" alt="Мейн-кун на рассвете"></noscript>
+      <button class="still-play center" data-watch type="button" aria-label="Смотреть историю"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#play"/></svg></button>
+    </div>
+    <div class="story-copy">
+      <h2 class="display" data-bind="quote" id="chapter">Его самочувствие — мой ориентир</h2>
+      <p data-bind="story0">Раньше я ставил будильник на семь. Теперь в шесть пятьдесят на подушку ложится тяжёлая лапа.</p>
+      <p data-bind="story1">А если однажды он даст мне выспаться, я первым делом пойду смотреть, всё ли у него в порядке.</p>
+      <span class="signature" data-bind="name">Виталий В.</span>
+    </div>
+  </article>
+  <section id="heroes" class="catalog paper" aria-labelledby="other-title" tabindex="-1">
+    <div class="wrap">
+      <div class="catalog-title">
+        <h2 class="display" id="other-title">Все <span class="painted">герои</span></h2>
+        <div class="tabs" role="group" aria-label="Показать героев">
+          <button type="button" data-filter="all" aria-pressed="true">Все</button>
+          <button type="button" data-filter="cat" aria-pressed="false">Кошки</button>
+          <button type="button" data-filter="dog" aria-pressed="false">Собаки</button>
+        </div>
+      </div>
+      <div class="lineup" id="gallery"></div>
+    </div>
+  </section>
+  <section class="feedback paper" id="feedback" aria-labelledby="feedback-title" tabindex="-1">
+    <div class="wrap feedback-grid">
+      <div>
+        <h2 class="display" id="feedback-title">Есть<br>вопрос<span>?</span></h2>
+        <p class="hand">Давайте обсудим</p>
+      </div>
+      <form id="draft" autocomplete="off">
+        <p class="topic">Mr. Buffalo <span data-bind="flavorLower">с индейкой</span> <span data-bind="audienceLower">для кошек с чувствительным пищеварением</span></p>
+        <label for="question">Ваш вопрос</label>
+        <textarea id="question" rows="3" maxlength="1200" required placeholder="Что вы хотите узнать о корме?"></textarea>
+        <div class="form-row">
+          <button type="submit" class="action cream">Скопировать вопрос <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#copy"/></svg></button>
+          <a class="external" rel="noopener noreferrer" target="_blank" href="https://www.mrbuffalo.ru/">Сайт бренда <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#go"/></svg></a>
+        </div>
+        <p class="status" id="result" role="status">Вставьте скопированный текст в форму «Напишите нам» на сайте бренда. Здесь данные не отправляются.</p>
+      </form>
+    </div>
   </section>
 </main>
-<footer class="site-footer">
-  <div class="footer-main">
-    <div class="footer-signature"><span class="footer-eyebrow">НА ОДНОЙ СТОРОНЕ</span><h2>ЕГО ХАРАКТЕР<br><span>ВАША ЗАБОТА</span></h2><a href="#" class="footer-brand" aria-label="Mr. Buffalo — наверх"><img src="assets/brand-logo.svg" width="200" height="80" alt="Mr. Buffalo" loading="lazy"></a></div>
-    <div class="footer-directory"><nav aria-label="Навигация в подвале"><a href="#product">Знакомство с кормом <span aria-hidden="true">↗</span></a><a href="#description">Что внутри <span aria-hidden="true">↗</span></a><a href="#feedback">Поговорим <span aria-hidden="true">↗</span></a></nav><a class="brand-site-link" href="https://www.mrbuffalo.ru/" target="_blank" rel="noopener">Больше о Mr. Buffalo <span aria-hidden="true">↗</span><small>Официальный сайт бренда</small></a></div>
-    <a href="#" class="back-top" aria-label="Наверх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></a>
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-nav">
+      <a class="foot-mark" href="#top" aria-label="Mr. Buffalo, наверх"><img width="780" height="260" src="assets/campaign/buffalo.webp" alt="Mr. Buffalo"></a>
+      <nav aria-label="Разделы сайта">
+        <a href="#description">О корме</a><a href="#story">История</a><a href="#heroes">Все герои</a>
+        <button data-buy type="button">Где купить</button>
+        <button type="button" id="brand-film">Ролик бренда <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#play"/></svg></button>
+      </nav>
+      <a class="round center" href="#top" aria-label="Наверх"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#up"/></svg></a>
+    </div>
+    <p class="demo-note">Демонстрационная версия. Тексты историй, иллюстрации и видеомакеты на согласовании.</p>
+    <div class="legal"><small>© 2026 Mr. Buffalo</small>
+      <a href="https://www.mrbuffalo.ru/about/conditions/" target="_blank" rel="noopener noreferrer">Политика конфиденциальности <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#go"/></svg></a>
+      <a href="#qr" data-qr><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#qr"/></svg>QR на упаковке</a>
+    </div>
   </div>
-  <div class="footer-legal"><small>© 2026 Mr. Buffalo</small><button type="button" data-open-privacy>Обработка персональных данных</button><a href="https://www.mrbuffalo.ru/about/conditions/" target="_blank" rel="noopener">Политика и условия бренда ↗</a><span>Я ВЫБИРАЮ САМ</span></div>
 </footer>
-<dialog data-lenis-prevent class="privacy-dialog" aria-labelledby="privacy-title"><button class="privacy-close" type="button" aria-label="Закрыть политику"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button><span class="footer-eyebrow">КОНФИДЕНЦИАЛЬНОСТЬ</span><h2 id="privacy-title">Ваши данные</h2><p>Эта страница не отправляет и не сохраняет имя, e-mail и текст, введённые в форму. Отправка сообщений пока недоступна.</p><p>На странице нет счётчиков аналитики и рекламных cookies. Хостинг GitHub Pages может обрабатывать технические данные посещения по своим правилам.</p><p>При переходе на другие сайты действуют их собственные правила обработки данных.</p><div class="privacy-links"><a href="https://www.mrbuffalo.ru/about/conditions/" target="_blank" rel="noopener">Политика и условия Mr. Buffalo ↗</a><a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">Политика конфиденциальности GitHub ↗</a></div></dialog>
-<div class="toast" role="status" aria-live="polite"><div><strong id="toast-title"></strong><p>Товарная страница пока недоступна.</p></div><button aria-label="Закрыть уведомление"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
 
+<dialog id="library" class="sheet" aria-labelledby="library-title" data-lenis-prevent>
+  <div class="sheet-head"><h2 id="library-title" class="display">Выберите героя</h2><button type="button" data-close class="close center" aria-label="Закрыть"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#close"/></svg></button></div>
+  <div class="lineup" id="quick-list"></div>
+</dialog>
+
+<dialog id="player" data-lenis-prevent aria-labelledby="film-label">
+  <h2 class="sr-only" id="film-label">История</h2>
+  <button type="button" data-close class="close center" aria-label="Закрыть видео"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#close"/></svg></button>
+  <video controls playsinline preload="none" id="film"></video>
+  <div class="movie-error" hidden><p>Не удалось открыть видео.</p><a href="#story" data-read>Прочитать историю <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#right"/></svg></a></div>
+</dialog>
+
+<dialog id="buy" class="sheet small" aria-labelledby="buy-title" data-lenis-prevent>
+  <div class="sheet-head"><h2 class="display" id="buy-title">Где купить</h2><button type="button" data-close class="close center" aria-label="Закрыть"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#close"/></svg></button></div>
+  <div class="selected">
+    <img data-photo="packs" alt="" loading="lazy" width="102" height="136">
+    <p><strong data-bind="flavor"></strong><br><span data-bind="audienceAll"></span></p>
+  </div>
+  <div class="shops buy-stores" role="group" aria-label="Где купить Mr. Buffalo"><a class="store ozon" target="_blank" rel="noopener noreferrer" href="https://www.ozon.ru/brand/mr-buffalo-100139035/" aria-label="Mr. Buffalo на Ozon, новая вкладка"><strong>Ozon</strong><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#go"/></svg></a><a class="store wb" target="_blank" rel="noopener noreferrer" href="https://www.wildberries.ru/catalog/0/search.aspx?sort=popular&amp;search=mr.buffalo" aria-label="Mr. Buffalo на Wildberries, новая вкладка"><strong>Wildberries</strong><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#go"/></svg></a></div>
+  <p class="hint">Ссылки ведут в подборки Mr. Buffalo. Сверьте название и упаковку перед покупкой.</p>
+</dialog>
+
+<dialog id="qr" class="sheet" aria-labelledby="qr-title" data-lenis-prevent>
+  <div class="sheet-head"><h2 id="qr-title" class="display">Переходы с упаковки</h2><button type="button" data-close class="close center" aria-label="Закрыть"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#close"/></svg></button></div>
+  <div class="qr-layout">
+    <div class="chooser">
+      <label for="qr-select">Выберите упаковку</label>
+      <select id="qr-select"></select>
+      <div class="qr-product">
+        <img id="qr-pack" alt="" width="210" height="280">
+        <div><h3 id="qr-name"></h3><p id="qr-detail"></p></div>
+      </div>
+    </div>
+    <div class="qr-right">
+      <p>Нажмите на сторону упаковки, чтобы посмотреть, что увидит покупатель.</p>
+      <div class="qr-choices">
+        <a data-side="f"><img width="150" height="150" alt=""><strong>Лицевая</strong><span>К герою <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#right"/></svg></span></a>
+        <a data-side="b"><img width="150" height="150" alt=""><strong>Оборотная</strong><span>К описанию <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#right"/></svg></span></a>
+      </div>
+      <p class="hint">Это предпросмотр. Выберите сторону кнопкой. Сканирование с упаковки заработает после настройки ссылок на www.mrbuffalo.ru.</p>
+    </div>
+  </div>
+</dialog>
+
+<noscript><style>[data-photo],.switcher,.cover-stores + button,.product-switch,.catalog,.feedback,[data-buy],.still-play,.all-link,[data-qr],#brand-film{display:none!important}</style>
+<p>Показан первый корм. Включите JavaScript, чтобы выбирать героев и открывать варианты с упаковок.</p></noscript>
+<script src="app.js?v=5.1"></script>
 </body>
 </html>
