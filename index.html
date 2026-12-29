@@ -12,18 +12,17 @@
   <link rel="preload" as="font" href="assets/body-1.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="assets/display-font.css">
   <link rel="stylesheet" href="assets/body-font.css">
-  <link rel="stylesheet" href="styles.css?v=5.1">
-  <link rel="stylesheet" href="assets/campaign/player.css?v=5.1">
-  <script src="lineup.js?v=5.1"></script>
+  <link rel="stylesheet" href="styles.css?v=6.0">
+  <link rel="stylesheet" href="assets/campaign/hero.css?v=6.0">
+  <script src="lineup.js?v=6.0"></script>
   <script>
-    // Give the selected artwork priority, even on a cold QR visit.
+    // Prioritise the image visible at this entry point.
     const selectedID = new URLSearchParams(location.search).get('product');
     const initialProduct = window.buffaloLineup.find(item => item.id === selectedID) || window.buffaloLineup[0];
-    const viaFrontQR = location.hash === '#play' && selectedID === initialProduct.id;
-    if (viaFrontQR) history.replaceState(null, '', location.pathname + location.search);
+    if (location.hash === '#play') history.replaceState(null, '', location.pathname + location.search);
     const pre = document.createElement('link');
     pre.rel = 'preload'; pre.as = 'image';
-    pre.href = 'assets/campaign/' + (location.hash === '#description' ? 'packs/' : 'people/') + initialProduct.id + '.webp';
+    pre.href = location.hash === '#description' ? 'assets/campaign/packs/' + initialProduct.id + '.webp' : 'assets/hero-film-poster.webp';
     document.head.append(pre);
     document.documentElement.dataset.product = initialProduct.id;
   </script>
@@ -34,51 +33,37 @@
 <a class="skip" href="#description">Перейти к корму</a>
 <div class="sr-only" role="status" aria-live="polite" id="announce"></div>
 <main>
-  <section class="cover paper" id="top" aria-labelledby="slogan" tabindex="-1">
-    <video class="atmosphere" muted loop playsinline preload="none" poster="assets/campaign/graphite.webp" aria-hidden="true" tabindex="-1">
-      <source src="assets/campaign/graphite-loop.mp4" type="video/mp4">
-    </video>
-    <div class="intro-film" hidden>
-      <video id="intro-film" playsinline muted preload="none" aria-describedby="story" aria-label="История героя"></video>
-      <div class="film-top">
-        <button type="button" class="film-pause center" aria-label="Пауза"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#pause"/></svg><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#play"/></svg></button>
-        <button type="button" class="film-finish">К герою <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#close"/></svg></button>
-      </div>
-      <div class="film-bottom">
-        <button type="button" data-buy><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#cart"/></svg> Где купить</button>
-        <a href="#description">О корме <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#down"/></svg></a>
-      </div>
-      <div class="film-strip" aria-hidden="true"></div>
+  <section class="hero" id="top" tabindex="-1" aria-labelledby="hero-title">
+    <video class="hero-video" autoplay muted loop playsinline preload="none" tabindex="-1" poster="assets/hero-film-poster.webp" aria-hidden="true" data-src="assets/hero-brand-film.mp4"></video>
+    <script>
+      // Start the original film as early as possible, without fetching it on rear QR visits.
+      const leadFilm = document.querySelector('.hero-video');
+      if ((!location.hash || location.hash === '#top') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData) {
+        leadFilm.src = leadFilm.dataset.src;
+      } else {
+        leadFilm.autoplay = false;
+      }
+    </script>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-brand"><img src="assets/brand-logo.svg" width="200" height="80" alt="Mr. Buffalo"></div>
+    <nav class="switcher" aria-label="Герои упаковок">
+      <button type="button" class="round center" data-step="-1" aria-label="Предыдущий герой"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+      <a class="all-link" href="#heroes" data-library aria-haspopup="dialog">
+        <span class="thumb"><img id="hero-thumb" width="44" height="55" alt=""></span>
+        <span class="choice"><strong data-bind="name">Виталий В.</strong><span>Все герои <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span>
+      </a>
+      <button type="button" class="round center" data-step="1" aria-label="Следующий герой"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+    </nav>
+    <div class="hero-copy">
+      <h1 id="hero-title" aria-label="Я ВЫБИРАЮ САМ"><span class="title-first">Я ВЫБИРАЮ</span><span class="red-word">САМ</span></h1>
     </div>
-    <div class="stage">
-      <div class="ink-streak" aria-hidden="true"></div>
-      <div class="cover-photo">
-        <img id="portrait" width="1122" height="1402" data-photo="people" alt="Виталий с мейн-куном" fetchpriority="high">
-        <noscript><img width="1122" height="1402" src="assets/campaign/people/01.webp" alt="Виталий с мейн-куном"></noscript>
+    <aside class="marketplace-group" aria-label="Где купить">
+      <div class="marketplace-buttons">
+        <a class="market ozon" target="_blank" rel="noopener noreferrer" href="https://www.ozon.ru/brand/mr-buffalo-100139035/" aria-label="Купить на Ozon"><span class="market-name">Ozon</span><span class="market-action">Выбрать корм <span class="market-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></span></a>
+        <a class="market wb" target="_blank" rel="noopener noreferrer" href="https://www.wildberries.ru/catalog/0/search.aspx?sort=popular&amp;search=mr.buffalo" aria-label="Купить на Wildberries"><span class="market-name">Wildberries</span><span class="market-action">Выбрать корм <span class="market-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></span></a>
       </div>
-      <div class="shade" aria-hidden="true"></div>
-      <a class="wordmark" href="#top" aria-label="Mr. Buffalo, к началу"><img width="780" height="260" src="assets/campaign/buffalo.webp" alt="Mr. Buffalo"></a>
-      <a class="all-link" href="#heroes" data-library><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#grid"/></svg>Все герои</a>
-      <div class="campaign">
-        <h1 id="slogan" aria-label="Я выбираю сам">
-          <span class="slogan-top worn" aria-hidden="true">Я выбираю</span>
-          <span class="slogan-last" aria-hidden="true"><span class="worn">Сам</span></span>
-        </h1>
-        <div class="watch-row">
-          <a class="watch" data-watch href="#story" aria-haspopup="dialog">
-            <span class="play center"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#play"/></svg></span>
-            <span>Смотреть историю</span>
-          </a>
-        </div>
-      </div>
-      <div class="autograph">
-        <p data-bind="quote">Его самочувствие — мой ориентир</p>
-        <span data-bind="name">Виталий В.</span>
-      </div>
-      <nav class="switcher" aria-label="Переключение героев"><button type="button" class="round center" data-step="-1" aria-label="Предыдущий герой"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#left"/></svg></button><div class="count"><b data-bind="id">01</b><i></i><span>08</span></div><button type="button" class="round center" data-step="1" aria-label="Следующий герой"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#right"/></svg></button></nav>
-      <a class="jump" href="#description"><span><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#down"/></svg></span>О корме</a>
-      <div class="shops cover-stores" role="group" aria-label="Где купить Mr. Buffalo"><a class="store ozon" target="_blank" rel="noopener noreferrer" href="https://www.ozon.ru/brand/mr-buffalo-100139035/" aria-label="Mr. Buffalo на Ozon, новая вкладка"><strong>Ozon</strong><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#go"/></svg></a><a class="store wb" target="_blank" rel="noopener noreferrer" href="https://www.wildberries.ru/catalog/0/search.aspx?sort=popular&amp;search=mr.buffalo" aria-label="Mr. Buffalo на Wildberries, новая вкладка"><strong>Wildberries</strong><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#go"/></svg></a></div>
-    </div>
+    </aside>
+    <div class="hero-bottom"><a class="round-link jump" href="#description" aria-label="Перейти к описанию корма"><span class="arrow-circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></span><span>О корме<br><b data-bind="flavor">С индейкой</b></span></a><button id="motion-toggle" class="motion-toggle" aria-label="Приостановить видео" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-mark" d="M9 5v14M15 5v14"/><path class="play-mark" d="M7 5v14l12-7z"/></svg><span>Пауза</span></button></div>
   </section>
 
   <section class="product paper" id="description" tabindex="-1" aria-labelledby="flavor">
@@ -116,9 +101,9 @@
 
   <article class="story paper" id="story" tabindex="-1" aria-labelledby="chapter">
     <div class="still">
-      <img loading="lazy" data-photo="scenes" alt="Мейн-кун на рассвете" width="1260" height="840">
-      <noscript><img loading="lazy" src="assets/campaign/scenes/01.webp" alt="Мейн-кун на рассвете"></noscript>
-      <button class="still-play center" data-watch type="button" aria-label="Смотреть историю"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#play"/></svg></button>
+      <img id="portrait" loading="lazy" data-photo="people" alt="Виталий с мейн-куном" width="1122" height="1402">
+      <img class="pet-snap" loading="lazy" data-photo="scenes" alt="Мейн-кун на рассвете" width="1260" height="840">
+      <noscript><img class="static-portrait" loading="lazy" src="assets/campaign/people/01.webp" alt="Виталий с мейн-куном" width="1122" height="1402"></noscript>
     </div>
     <div class="story-copy">
       <h2 class="display" data-bind="quote" id="chapter">Его самочувствие — мой ориентир</h2>
@@ -166,11 +151,10 @@
       <nav aria-label="Разделы сайта">
         <a href="#description">О корме</a><a href="#story">История</a><a href="#heroes">Все герои</a>
         <button data-buy type="button">Где купить</button>
-        <button type="button" id="brand-film">Ролик бренда <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#play"/></svg></button>
       </nav>
       <a class="round center" href="#top" aria-label="Наверх"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#up"/></svg></a>
     </div>
-    <p class="demo-note">Демонстрационная версия. Тексты историй, иллюстрации и видеомакеты на согласовании.</p>
+    <p class="demo-note">Демонстрационная версия. Один ролик для всех героев. Истории и иллюстрации на согласовании.</p>
     <div class="legal"><small>© 2026 Mr. Buffalo</small>
       <a href="https://www.mrbuffalo.ru/about/conditions/" target="_blank" rel="noopener noreferrer">Политика конфиденциальности <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#go"/></svg></a>
       <a href="#qr" data-qr><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#qr"/></svg>QR на упаковке</a>
@@ -181,13 +165,6 @@
 <dialog id="library" class="sheet" aria-labelledby="library-title" data-lenis-prevent>
   <div class="sheet-head"><h2 id="library-title" class="display">Выберите героя</h2><button type="button" data-close class="close center" aria-label="Закрыть"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#close"/></svg></button></div>
   <div class="lineup" id="quick-list"></div>
-</dialog>
-
-<dialog id="player" data-lenis-prevent aria-labelledby="film-label">
-  <h2 class="sr-only" id="film-label">История</h2>
-  <button type="button" data-close class="close center" aria-label="Закрыть видео"><svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#close"/></svg></button>
-  <video controls playsinline preload="none" id="film"></video>
-  <div class="movie-error" hidden><p>Не удалось открыть видео.</p><a href="#story" data-read>Прочитать историю <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#right"/></svg></a></div>
 </dialog>
 
 <dialog id="buy" class="sheet small" aria-labelledby="buy-title" data-lenis-prevent>
@@ -214,7 +191,7 @@
     <div class="qr-right">
       <p>Нажмите на сторону упаковки, чтобы посмотреть, что увидит покупатель.</p>
       <div class="qr-choices">
-        <a data-side="f"><img width="150" height="150" alt=""><strong>Лицевая</strong><span>К герою <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#right"/></svg></span></a>
+        <a data-side="f"><img width="150" height="150" alt=""><strong>Лицевая</strong><span>К ролику <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#right"/></svg></span></a>
         <a data-side="b"><img width="150" height="150" alt=""><strong>Оборотная</strong><span>К описанию <svg class="icon " aria-hidden="true" focusable="false"><use href="assets/campaign/ui.svg#right"/></svg></span></a>
       </div>
       <p class="hint">Это предпросмотр. Выберите сторону кнопкой. Сканирование с упаковки заработает после настройки ссылок на www.mrbuffalo.ru.</p>
@@ -222,8 +199,8 @@
   </div>
 </dialog>
 
-<noscript><style>[data-photo],.switcher,.cover-stores + button,.product-switch,.catalog,.feedback,[data-buy],.still-play,.all-link,[data-qr],#brand-film{display:none!important}</style>
+<noscript><style>[data-photo],.switcher,.product-switch,.catalog,.feedback,[data-buy],[data-qr],.motion-toggle{display:none!important}</style>
 <p>Показан первый корм. Включите JavaScript, чтобы выбирать героев и открывать варианты с упаковок.</p></noscript>
-<script src="app.js?v=5.1"></script>
+<script src="app.js?v=6.0"></script>
 </body>
 </html>

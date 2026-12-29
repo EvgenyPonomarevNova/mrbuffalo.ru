@@ -9,9 +9,9 @@
   const productAt = id => products.find(p => p.id === id);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const mouse = matchMedia('(hover:hover) and (pointer:fine)');
-  const camera = $('#player');
-  const movie = $('#film');
-  const backdrop = $('.atmosphere');
+  const film = $('.hero-video');
+  const toggle = $('#motion-toggle');
+  const toggleText = toggle.querySelector('span');
   const mainStage = $('#top');
   const library = $('#library');
   const qr = $('#qr');
@@ -24,9 +24,12 @@
   const group = p => ({'04':'Котята','07':'Мелкие породы','08':'Щенки'})[p.id] || (p.animal === 'cat' ? 'Кошки' : 'Собаки');
   const arrow = $('.store .icon').outerHTML;
   let active, smooth, tick, observer, motion;
-  let visible = !location.hash || location.hash === '#top';
+  const visible = !location.hash || location.hash === '#top';
+  let entryPending = !visible;
   let hidden = false;
-  let draftCopy, playerSource;
+  let draftCopy;
+  let manuallyPaused = false, requestedPlay = false, blocked = false;
+  film.muted = true;
   const setText = (el, value) => { if (el.textContent !== value) el.textContent = value; };
   const headline = $('#announce');
   const question = $('#question');
@@ -54,7 +57,6 @@
 
   function applyProduct(p) {
     if(!p || p === active) return;
-    finishIntro();
     if (active) active.draft = question.value;
     question.value = p.draft || '';
     active = p;
@@ -65,7 +67,7 @@
     root.style.setProperty('--mark', p.ink);
     root.style.setProperty('--tone', p.color);
     root.style.setProperty('--light', p.light);
-    root.style.setProperty('--progress', ((i+1)/products.length*100) + '%');
+    $('#hero-thumb').src = file('people',p.id+'-sm');
     document.title = 'Mr. Buffalo · ' + p.short + ' · ' + fullName(p);
     for (const el of $$('[data-bind]')) setText(el, text[el.dataset.bind]);
     for (const img of $$('[data-photo]')) {
@@ -101,7 +103,7 @@
     moveTo(target, true, focus);
     announcement();
     if (!changed || reduced.matches || !window.gsap) return;
-    const images = atFood ? ['.product-visual .pouch', '.product-copy h2','.target'] : ['#portrait','.autograph','.slogan-last .worn'];
+    const images = atFood ? ['.product-visual .pouch', '.product-copy h2','.target'] : ['.thumb img','.choice strong','.jump b'];
     gsap.fromTo(images,{opacity:.5,y:13},{opacity:1,y:0,duration:.52,ease:'power3.out',stagger:.04,overwrite:true,clearProps:'transform,opacity'});
   }
   function step(delta, atFood = false) {
@@ -109,17 +111,46 @@
     select(products[i], atFood, false);
   }
 
-  function syncBackdrop(){
-    if (!visible || !panel.hidden || hidden || document.hidden || reduced.matches || $('dialog[open]') || navigator.connection?.saveData) backdrop.pause();
-    else if (backdrop.paused) backdrop.play().catch(() => {});
+  // The first screen is one continuous copy of the original v1 film.
+  // Switching the hero only swaps the product data, without changing the media element.
+  function reflectPlayback(){
+    const paused = film.paused;
+    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.setAttribute('aria-label', paused ? 'Включить видео' : 'Приостановить видео');
+    setText(toggleText, paused ? 'Включить' : 'Пауза');
   }
+  function syncFilm(){
+    const saveMotion = (reduced.matches || navigator.connection?.saveData) && !requestedPlay;
+    const withinView = mainStage.getBoundingClientRect().bottom > window.innerHeight*.04;
+    const shouldPlay = !entryPending && withinView && !hidden && !document.hidden && !manuallyPaused &&
+      !saveMotion && !blocked && !$('dialog[open]');
+    film.autoplay = Boolean(shouldPlay);
+    if (!shouldPlay) {
+      film.pause();
+    } else if (film.paused) {
+      if (!film.hasAttribute('src')) film.src = film.dataset.src;
+      film.play().catch(err=>{
+        if(err.name !== 'AbortError') blocked = true;
+        reflectPlayback();
+      });
+    }
+    reflectPlayback();
+  }
+  toggle.addEventListener('click',()=>{
+    manuallyPaused = !film.paused;
+    requestedPlay = !manuallyPaused;
+    blocked = false;
+    syncFilm();
+  });
+  film.addEventListener('playing',syncFilm);
+  film.addEventListener('pause',reflectPlayback);
+
   function show(dialog) {
     if (dialog.open) return;
-    intro.pause();
     smooth?.stop();
     dialog.showModal();
     dialog.scrollTop = 0;
-    syncBackdrop();
+    syncFilm();
   }
   function closeOpen() {
     const dialog = $('dialog[open]');
@@ -135,7 +166,7 @@
     });
     dialog.addEventListener('close',()=>{
       if(!$('dialog[open]')) smooth?.start();
-      syncBackdrop();
+      syncFilm();
     });
   }
 
@@ -214,87 +245,6 @@
     }
   });
 
-  // QR arrivals can start a silent story in the first section. This never locks scrolling.
-  const intro = $('#intro-film');
-  const panel = $('.intro-film');
-  const pause = $('.film-pause');
-  const stage = $('.stage');
-  const filmFor = p => file('films',p.id + (matchMedia('(orientation:portrait)').matches ? '-tall' : ''),'mp4');
-  function finishIntro(focus = false){
-    if(!intro.hasAttribute('src')) return;
-    const wasInside=panel.contains(document.activeElement);
-    intro.pause();
-    intro.removeAttribute('src');
-    intro.load();
-    panel.hidden=true;
-    stage.inert=false;
-    if((focus || wasInside) && window.scrollY<80) $('.watch').focus({preventScroll:true});
-    syncBackdrop();
-  }
-  function startIntro(){
-    if (!viaFrontQR || reduced.matches || navigator.connection?.saveData || window.scrollY>80) return;
-    intro.muted=true;
-    intro.src=filmFor(active);
-    intro.setAttribute('aria-label',active.name+'. '+active.quote);
-    intro.play().catch(()=>finishIntro());
-  }
-  intro.addEventListener('playing',()=>{
-    if(!intro.hasAttribute('src')) return;
-    if(window.scrollY>100 || $('dialog[open]')) {finishIntro();return}
-    stage.inert=true;
-    panel.hidden=false;
-    syncBackdrop();
-  });
-  for(const event of ['play','pause'])intro.addEventListener(event,()=>{
-    pause.classList.toggle('paused',intro.paused);
-    pause.setAttribute('aria-label',intro.paused?'Продолжить':'Пауза');
-  });
-  intro.addEventListener('timeupdate',()=>{
-    if(intro.duration) $('.film-strip').style.transform='scaleX('+(intro.currentTime/intro.duration)+')';
-  });
-  function flipPlayback(){
-    if(intro.paused)intro.play().catch(()=>finishIntro());
-    else intro.pause();
-  }
-  pause.addEventListener('click',flipPlayback);
-  intro.addEventListener('click',flipPlayback);
-  $('.film-finish').addEventListener('click',()=>finishIntro(true));
-  $('.film-bottom a').addEventListener('click',()=>finishIntro());
-  intro.addEventListener('ended',()=>finishIntro());
-  intro.addEventListener('error',()=>finishIntro());
-  document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&!panel.hidden&&!$('dialog[open]'))finishIntro(true);
-  });
-
-  function openFilm(brand = false) {
-    const label = brand ? 'Ролик Mr. Buffalo' : active.name + '. ' + active.quote;
-    setText($('#film-label'), label);
-    movie.setAttribute('aria-label',label);
-    movie.hidden = false;
-    $('.movie-error').hidden = true;
-    movie.poster = brand ? 'assets/hero-film-poster.webp' : file('scenes',active.id);
-    movie.setAttribute('aria-describedby',brand ? 'film-label' : 'story');
-    playerSource = brand ? 'assets/hero-brand-film.mp4' : filmFor(active);
-    movie.src = playerSource;
-    show(camera);
-    movie.play().catch(()=>{ /* Native controls stay available when autoplay is blocked. */ });
-  }
-  movie.addEventListener('error',()=>{
-    if (!playerSource || !camera.open) return;
-    movie.hidden = true;
-    $('.movie-error').hidden = false;
-  });
-  $$('[data-watch]').forEach(el=>el.addEventListener('click',e=>{
-    if(!isPlainClick(e))return;
-    e.preventDefault();openFilm();
-  }));
-  $('#brand-film').addEventListener('click',()=>openFilm(true));
-  camera.addEventListener('close',()=>{
-    playerSource = '';
-    movie.pause();movie.removeAttribute('src');movie.removeAttribute('poster');movie.load();
-  });
-  $('[data-read]').addEventListener('click',closeOpen);
-
   // The draft stays on this device. Nothing is posted from GitHub Pages.
   question.addEventListener('input',()=>{
     question.setCustomValidity('');
@@ -323,7 +273,6 @@
 
   const sections = new Map($$('main [id][tabindex="-1"]').map(el=>['#'+el.id,el]));
   function navigate(){
-    finishIntro();
     closeOpen();
     const p = productAt(new URLSearchParams(location.search).get('product'));
     applyProduct(p || products[0]);
@@ -335,7 +284,7 @@
     moveTo(sections.get(location.hash) || mainStage, true);
   }
   $$('a[href^="#"]').forEach(a=>{
-    if (a.matches('[data-library],[data-qr],[data-watch]')) return;
+    if (a.matches('[data-library],[data-qr]')) return;
     a.addEventListener('click', e=>{
       const section = sections.get(a.hash);
       if(!isPlainClick(e) || !section) return;
@@ -354,8 +303,7 @@
   }
   function motionSetup(){
     disposeMotion();
-    if(reduced.matches) finishIntro();
-    syncBackdrop();
+    syncFilm();
     if(reduced.matches || !window.gsap) return;
     if (mouse.matches && window.Lenis) {
       smooth = new Lenis({duration:.76, smoothWheel:true, anchors:false});
@@ -365,8 +313,8 @@
     }
     motion = gsap.context(()=>{
       if (visible) {
-        gsap.from('.slogan-top,.slogan-last,.watch-row',{y:16,stagger:.07,duration:.8,ease:'power3.out',clearProps:'opacity,transform'});
-        gsap.from('.cover-stores',{y:12,stagger:.06,duration:.76,ease:'power3.out',clearProps:'transform'});
+        gsap.from('.hero-copy',{y:24,duration:1.05,ease:'expo.out',clearProps:'transform'});
+        gsap.from('.market',{x:matchMedia('(max-width:640px)').matches?8:24,stagger:.12,duration:1.1,ease:'expo.out',clearProps:'transform'});
       }
       observer = new IntersectionObserver(entries=>{
         for(const entry of entries) if(entry.isIntersecting){
@@ -378,33 +326,23 @@
       $$('.product-visual img,.product-copy h2,.story-copy,.catalog-title,.feedback-grid').forEach(el=>observer.observe(el));
     });
   }
-  const visibility = new IntersectionObserver(entries=>{
-    visible = entries[0].intersectionRatio >= .04;
-    if(entries[0].intersectionRatio<.48) finishIntro();
-    syncBackdrop();
-  },{threshold:[0,.04,.48]});
+  const visibility = new IntersectionObserver(syncFilm,{threshold:[0,.04,.06]});
   visibility.observe(mainStage);
-  reduced.addEventListener('change',motionSetup);
+  reduced.addEventListener('change',()=>{requestedPlay=false;motionSetup()});
   mouse.addEventListener('change',motionSetup);
-  document.addEventListener('visibilitychange',()=>{
-    syncBackdrop();
-    if(document.hidden) {movie.pause();intro.pause()}
-  });
+  document.addEventListener('visibilitychange',syncFilm);
   window.addEventListener('pagehide',()=>{
     hidden=true;
-    finishIntro();
-    movie.pause();
-    backdrop.pause();
+    film.pause();
     disposeMotion();
   });
   window.addEventListener('pageshow',e=>{
     hidden=false;
-    if(e.persisted) { motionSetup(); syncBackdrop(); }
+    if(e.persisted) { motionSetup(); syncFilm(); }
   });
 
   applyProduct(initialProduct);
   document.addEventListener('DOMContentLoaded',()=>{
-    startIntro();
     motionSetup();
     const hash=location.hash;
     if(hash==='#qr'){ updateQR(active); show(qr); }
@@ -417,5 +355,7 @@
       });
     }
     if(selectedID && !productAt(selectedID)) show(library);
+    entryPending = false;
+    syncFilm();
   });
 })();

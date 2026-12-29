@@ -1,5 +1,5 @@
 // The two printed addresses for a pack always share the same two-digit key.
-// Replace the sample story and film with the approved assets in the CMS.
+// The full-screen video is shared. These records control the hero, product and story.
 window.buffaloLineup = [
   {
     id: '01', name: 'Виталий В.', short: 'Виталий', pet: 'котом', animal: 'cat',
