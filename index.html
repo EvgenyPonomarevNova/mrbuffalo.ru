@@ -7,14 +7,14 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="description" content="Познакомьтесь с героями на пачках Mr. Buffalo и найдите корм для своей кошки или собаки.">
   <title>Mr. Buffalo — Я выбираю сам</title>
-  <link rel="icon" href="assets/campaign/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/campaign/brand-icon.png" type="image/png">
   <link rel="preload" as="font" href="assets/display-1.ttf" type="font/ttf" crossorigin>
   <link rel="preload" as="font" href="assets/body-1.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="assets/display-font.css">
   <link rel="stylesheet" href="assets/body-font.css">
-  <link rel="stylesheet" href="styles.css?v=7.2">
-  <link rel="stylesheet" href="assets/campaign/hero.css?v=7.2">
-  <script src="lineup.js?v=7.2"></script>
+  <link rel="stylesheet" href="styles.css?v=8.1">
+  <link rel="stylesheet" href="assets/campaign/hero.css?v=8.1">
+  <script src="lineup.js?v=8.1"></script>
   <script>
     // Prioritise the image visible at this entry point.
     const selectedID = new URLSearchParams(location.search).get('product');
@@ -22,7 +22,7 @@
     if (location.hash === '#play') history.replaceState(null, '', location.pathname + location.search);
     const pre = document.createElement('link');
     pre.rel = 'preload'; pre.as = 'image';
-    pre.href = location.hash === '#description' ? 'assets/campaign/packs/' + initialProduct.id + '.webp' : 'assets/hero-film-poster.webp';
+    pre.href = location.hash === '#description' ? 'assets/campaign/packs/' + initialProduct.id + '.webp?v=8' : 'assets/hero-film-poster.webp';
     document.head.append(pre);
     document.documentElement.dataset.product = initialProduct.id;
   </script>
@@ -45,18 +45,15 @@
       }
     </script>
     <div class="hero-shade" aria-hidden="true"></div>
-    <div class="hero-brand"><img src="assets/campaign/buffalo.webp" width="780" height="260" alt="Mr. Buffalo"></div>
     <nav class="switcher" aria-label="Герои упаковок">
       <button type="button" class="round center" data-step="-1" aria-label="Предыдущий герой"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
       <a class="all-link" href="#heroes" data-library aria-haspopup="dialog">
-        <span class="thumb"><img id="hero-thumb" width="44" height="55" alt=""></span>
+        <span class="thumb"><img id="hero-thumb" width="44" height="44" alt=""></span>
         <span class="choice"><strong data-bind="name">Виталий В.</strong><span>Все герои <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></span>
       </a>
       <button type="button" class="round center" data-step="1" aria-label="Следующий герой"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
     </nav>
-    <div class="hero-copy">
-      <h1 id="hero-title" aria-label="Я ВЫБИРАЮ САМ"><span class="title-first">Я ВЫБИРАЮ</span><span class="red-word"><span>САМ</span></span></h1>
-    </div>
+    <h1 class="hero-copy" id="hero-title"><img class="hero-brand" src="assets/campaign/buffalo.webp?v=8" width="1550" height="681" alt="Mr. Buffalo. Я выбираю сам" fetchpriority="high"></h1>
     <aside class="marketplace-group" aria-label="Где купить">
       <div class="marketplace-buttons">
         <a class="market ozon" target="_blank" rel="noopener noreferrer" href="https://www.ozon.ru/brand/mr-buffalo-100139035/" aria-label="Купить на Ozon"><span class="market-copy"><span class="market-action">Купить на</span><span class="market-name">Ozon</span></span><span class="market-arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></span></a>
@@ -72,7 +69,7 @@
         <div class="scatter" aria-hidden="true"></div>
         <div class="pack-wrap">
           <img class="pouch" data-photo="packs" alt="Упаковка корма Mr. Buffalo с индейкой" width="850" height="1133">
-          <noscript><img class="pouch" src="assets/campaign/packs/01.webp" alt="Упаковка корма Mr. Buffalo с индейкой"></noscript>
+          <noscript><img class="pouch" src="assets/campaign/packs/01.webp?v=8" alt="Упаковка корма Mr. Buffalo с индейкой"></noscript>
         </div>
       </div>
       <div class="product-copy">
@@ -108,12 +105,12 @@
 
   <article class="story paper" id="story" tabindex="-1" aria-labelledby="chapter">
     <div class="still">
-      <img id="portrait" loading="lazy" data-photo="people" alt="Виталий с мейн-куном" width="1122" height="1402">
+      <img id="portrait" loading="lazy" data-photo="people" alt="Виталий с мейн-куном" width="1380" height="1380">
       <button class="snapshot" type="button" aria-label="Увеличить фото питомца" aria-pressed="false">
-        <img class="pet-snap" loading="lazy" data-photo="scenes" alt="Мейн-кун на рассвете" width="1260" height="840">
-        <span class="snap-sign" aria-hidden="true"></span>
+        <img class="pet-snap" loading="lazy" data-photo="scenes" alt="Мейн-кун Виталия крупным планом" width="980" height="843">
+        <span class="snap-label" aria-hidden="true">Питомец крупнее</span><span class="snap-sign" aria-hidden="true"></span>
       </button>
-      <noscript><img class="static-portrait" loading="lazy" src="assets/campaign/people/01.webp" alt="Виталий с мейн-куном" width="1122" height="1402"></noscript>
+      <noscript><img class="static-portrait" loading="lazy" src="assets/campaign/people/01.webp?v=8" alt="Виталий с мейн-куном" width="1380" height="1380"></noscript>
     </div>
     <div class="story-copy">
       <h2 class="display" data-bind="quote" id="chapter">Его самочувствие — мой ориентир</h2>
@@ -164,7 +161,7 @@
 <footer class="footer">
   <div class="wrap">
     <div class="foot-nav">
-      <a class="foot-mark" href="#top" aria-label="Mr. Buffalo, наверх"><img width="780" height="260" src="assets/campaign/buffalo.webp" alt="Mr. Buffalo"></a>
+      <a class="foot-mark" href="#top" aria-label="Mr. Buffalo, наверх"><img width="1550" height="681" src="assets/campaign/buffalo.webp?v=8" alt="Mr. Buffalo"></a>
       <nav aria-label="Разделы сайта">
         <a href="#description">О корме</a><a href="#story">История</a><a href="#heroes">Все герои</a>
         <button data-buy type="button">Где купить</button>
@@ -218,6 +215,6 @@
 
 <noscript><style>[data-photo],.switcher,.product-switch,.catalog,.feedback,[data-buy],[data-qr],.motion-toggle,.snapshot,.next-story{display:none!important}</style>
 <p>Показан первый корм. Включите JavaScript, чтобы выбирать героев и открывать варианты с упаковок.</p></noscript>
-<script src="app.js?v=7.2"></script>
+<script src="app.js?v=8.1"></script>
 </body>
 </html>

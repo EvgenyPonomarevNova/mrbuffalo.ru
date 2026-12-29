@@ -4,7 +4,7 @@
   const $$ = selector => Array.from(document.querySelectorAll(selector));
   const root = document.documentElement;
   const products = window.buffaloLineup;
-  const file = (dir, id, ext = 'webp') => 'assets/campaign/' + dir + '/' + id + '.' + ext;
+  const file = (dir, id, ext = 'webp') => 'assets/campaign/' + dir + '/' + id + '.' + ext + (ext === 'webp' ? '?v=8' : '');
   const urlOf = (id, hash = '') => '?product=' + id + hash;
   const productAt = id => products.find(p => p.id === id);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -19,7 +19,6 @@
   const quickList = $('#quick-list');
   const snapshot = $('.snapshot');
   const genitives = ['Виталия','Дениса','Константина','Дмитрия','Владимира','Сергея','Максима','Андрея'];
-  const scenes = ['Мейн-кун тянется лапой к подушке', 'Шоколадный кот у кухонного стола', 'Белая кошка уснула на раскрытой книге', 'Светлый котёнок изучает полки', 'Рыжий спаниель на лесной тропе', 'Лабрадор принёс кроссовок', 'Йоркширский терьер со своим мячиком', 'Щенок корги у калитки'];
   const isPlainClick = e => e.button === 0 && !(e.shiftKey || e.ctrlKey || e.altKey || e.metaKey);
   const audienceName = p => (p.audience + (p.detail ? ' ' + p.detail : '')).replace(' и для беременных', ', беременных');
   const fullName = p => audienceName(p) + ' — ' + p.flavor.toLowerCase();
@@ -50,7 +49,7 @@
     tile.style.setProperty('--swatch', p.ink);
     tile.style.setProperty('--shade', p.color);
     tile.innerHTML =
-      '<span class="tile-head" data-n="' + p.id + '"><img src="' + file('people', p.id+'-sm') + '" loading="lazy" width="300" height="375" alt=""></span>' +
+      '<span class="tile-head" data-n="' + p.id + '"><img src="' + file('people', p.id+'-sm') + '" loading="lazy" width="435" height="435" alt=""></span>' +
       '<span class="tile-caption"><strong>' + p.short + '</strong>' + arrow + '</span>' +
       '<span class="tile-taste">' + p.flavor + ' · ' + group(p) + '</span>';
     const quick = tile.cloneNode(true);
@@ -92,7 +91,7 @@
     for (const el of $$('[data-bind]')) setText(el, text[el.dataset.bind]);
     for (const img of $$('[data-photo]')) {
       const key = img.dataset.photo;
-      if (img.id !== 'draft-pack') img.alt = key === 'people' ? p.alt : key === 'scenes' ? scenes[i] : 'Mr. Buffalo. ' + fullName(p);
+      if (img.id !== 'draft-pack') img.alt = key === 'people' ? p.alt : key === 'scenes' ? 'Крупным планом — ' + p.companion : 'Mr. Buffalo. ' + fullName(p);
       img.src = file(key, p.id);
     }
     for(const el of $$('[data-pick]')) {
@@ -352,7 +351,6 @@
     motion = gsap.context(()=>{
       if (visible) {
         gsap.from('.hero-copy',{y:24,duration:1.05,ease:'expo.out',clearProps:'transform'});
-        gsap.fromTo('.red-word', {clipPath:'inset(-30% 108% -30% -35%)'}, {clipPath:'inset(-30% -45% -30% -35%)',duration:.63,ease:'power3.out',clearProps:'clipPath'});
       }
       observer = new IntersectionObserver(entries=>{
         for(const entry of entries) if(entry.isIntersecting){

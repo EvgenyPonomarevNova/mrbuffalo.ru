@@ -1,5 +1,5 @@
 // Keep the two-digit keys from the printed QR registry. The hero film is shared.
-// Sample narrative copy and packaging illustrations are pending brand approval.
+// Portraits and logo come from the brand. Narrative copy and assembled pack mockups are provisional.
 window.buffaloLineup = [
   {
     "id": "01",
